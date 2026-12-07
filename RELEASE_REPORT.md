@@ -1,7 +1,12 @@
-# v0.1.0 release report
+# v0.1.0 preparation audit (historical snapshot)
 
-Prepared 2026-12-07. Status: **implemented and verified locally; publication awaits
-owner approval**. Branch: `release/v0.1.0`. Nothing has been pushed or tagged.
+This report preserves the audit recorded before publication. The owner subsequently
+approved the publication sequence on 2026-12-07. For current release status, see
+[the v0.1.0 release](https://github.com/surajkumarsikhar/rate-limiter/releases/tag/v0.1.0)
+and [hosted CI](https://github.com/surajkumarsikhar/rate-limiter/actions).
+
+Original audit status (2026-12-07): implemented and verified locally on
+`release/v0.1.0`; no push or tag had been performed at that point.
 
 ## 1. Executive summary
 

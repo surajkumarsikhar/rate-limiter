@@ -14,4 +14,6 @@
 - [x] Verify consumer installation locally and audit final diff.
 - [x] Create focused local commits; prepare publication commands for approval.
 
-Publication (push, tag, GitHub release) requires the owner's explicit approval.
+Publication (push, tag, GitHub release) was explicitly approved by the owner on
+2026-12-07. The preparation checklist above records completed local work; hosted
+validation and release status are available on GitHub.

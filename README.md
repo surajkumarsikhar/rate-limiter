@@ -4,18 +4,17 @@ A small, dependency-free Go library for concurrency-safe, in-memory rate limitin
 Five algorithms share one admission-control interface, automatic idle-state cleanup,
 and standard `net/http` middleware.
 
-**v0.1.0 is prepared locally and has not been published yet.** Go 1.22 or newer is
-required. State belongs to one process; replicas do not share quotas.
+**v0.1.0** requires Go 1.22 or newer. State belongs to one process; replicas do not share quotas.
 
 ## Install
 
-After the maintainer publishes the v0.1.0 tag:
+Install from a Go module:
 
 ```sh
 go get github.com/surajkumarsikhar/rate-limiter@v0.1.0
 ```
 
-For local development before publication, clone this repository and run `go test ./...`.
+For local development, clone this repository and run `go test ./...`.
 The import name is `ratelimiter` even though the repository name contains a hyphen.
 
 ## Choose an algorithm
@@ -260,6 +259,4 @@ These are plans, not features of v0.1.0.
 
 ## License
 
-[MIT](LICENSE). No previous license was present; MIT is the proposed permissive
-license included with this initial release preparation, subject to maintainer review
-before publication.
+[MIT](LICENSE).

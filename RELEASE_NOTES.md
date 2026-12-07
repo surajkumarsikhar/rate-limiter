@@ -22,13 +22,11 @@ window alignment now uses Go zero-time truncation; unusual durations can have
 changed boundaries. Clock protection and lazy allocation have documented performance
 costs; steady-state operations measured zero allocations.
 
-After this tag is published:
+Install from a Go module:
 
 ```sh
 go get github.com/surajkumarsikhar/rate-limiter@v0.1.0
 ```
 
 See README.md for examples, CHANGELOG.md for compatibility notes, and
-benchmarks/README.md for measurements and methodology. The prepared release includes
-an MIT license for maintainer review. These notes describe the local release
-candidate until the owner authorizes publication.
+benchmarks/README.md for measurements and methodology. Licensed under MIT.

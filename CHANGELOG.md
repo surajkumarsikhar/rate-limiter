@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.1.0 - prepared, not yet published
+## v0.1.0 - 2026-12-07
 
 ### Added
 
@@ -10,7 +10,7 @@
 - `NewFixedWindow` and the descriptive `FixedWindow` type.
 - Standard net/http middleware, configurable identities and rejection handler.
 - Deterministic edge-case tests, concurrent lifecycle tests, executable examples,
-  comparable bounded benchmarks, CI, package documentation, and MIT license draft.
+  comparable bounded benchmarks, CI, package documentation, and MIT license.
 
 ### Fixed
 
