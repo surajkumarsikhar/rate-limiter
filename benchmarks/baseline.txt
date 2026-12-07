@@ -1,0 +1,33 @@
+goos: windows
+goarch: amd64
+pkg: rate-limiter
+cpu: 13th Gen Intel(R) Core(TM) i3-1315U
+BenchmarkFixedWindowParallel-8          	  100000	        82.03 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFixedWindowParallel-8          	  100000	        78.90 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFixedWindowParallel-8          	  100000	        90.52 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSlidingWindowLogRejected-8     	  100000	        41.11 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSlidingWindowLogRejected-8     	  100000	        32.53 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSlidingWindowLogRejected-8     	  100000	        33.19 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSlidingWindowLogAccepted-8     	  100000	        57.31 ns/op	      24 B/op	       0 allocs/op
+BenchmarkSlidingWindowLogAccepted-8     	  100000	        43.81 ns/op	      24 B/op	       0 allocs/op
+BenchmarkSlidingWindowLogAccepted-8     	  100000	        50.11 ns/op	      24 B/op	       0 allocs/op
+BenchmarkSlidingWindowLogParallel-8     	  100000	        91.43 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSlidingWindowLogParallel-8     	  100000	        96.06 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSlidingWindowLogParallel-8     	  100000	        91.92 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSlidingWindowLogExpiration-8   	  100000	        56.54 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSlidingWindowLogExpiration-8   	  100000	        51.75 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSlidingWindowLogExpiration-8   	  100000	        57.54 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTokenBucketRejected-8          	  100000	        45.74 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTokenBucketRejected-8          	  100000	        55.23 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTokenBucketRejected-8          	  100000	        48.52 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTokenBucketAccepted-8          	  100000	       254.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTokenBucketAccepted-8          	  100000	        42.06 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTokenBucketAccepted-8          	  100000	        68.30 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTokenBucketParallel-8          	  100000	        71.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTokenBucketParallel-8          	  100000	        75.50 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTokenBucketParallel-8          	  100000	        75.69 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTokenBucketRefill-8            	  100000	        65.15 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTokenBucketRefill-8            	  100000	        57.72 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTokenBucketRefill-8            	  100000	        65.91 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	rate-limiter	0.620s

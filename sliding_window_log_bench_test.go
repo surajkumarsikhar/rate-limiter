@@ -27,10 +27,15 @@ func BenchmarkSlidingWindowLogRejected(b *testing.B) {
 }
 
 func BenchmarkSlidingWindowLogAccepted(b *testing.B) {
+	currentTime := time.Unix(0, 0)
+	capacity := b.N
+	if capacity > 100000 {
+		capacity = 100000
+	}
 	limiter, err := newSlidingWindowLogWithClock(
-		time.Minute, b.N,
+		time.Minute, capacity,
 		func() time.Time {
-			return time.Unix(0, 0)
+			return currentTime
 		},
 	)
 
@@ -41,6 +46,9 @@ func BenchmarkSlidingWindowLogAccepted(b *testing.B) {
 	b.ResetTimer()
 
 	for i := 0; i < b.N; i++ {
+		if i > 0 && i%capacity == 0 {
+			currentTime = currentTime.Add(time.Minute)
+		}
 		limiter.Allow("user1")
 	}
 }
