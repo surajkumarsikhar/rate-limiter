@@ -1,3 +1,3 @@
-module rate-limiter
+module github.com/surajkumarsikhar/rate-limiter
 
-go 1.26.4
+go 1.22.0

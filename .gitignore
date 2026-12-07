@@ -1,0 +1,7 @@
+.cache/
+coverage.out
+coverage.html
+*.test
+*.exe
+*.prof
+*.out

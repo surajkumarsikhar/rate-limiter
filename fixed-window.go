@@ -1,28 +1,40 @@
 package ratelimiter
 
 import (
-	"context"
-	"fmt"
 	"sync"
 	"time"
 )
 
-type RateLimiter struct {
+// FixedWindow enforces a quota in aligned, nonoverlapping windows.
+// Construct with NewFixedWindow; the zero value is not usable. Do not copy it.
+type FixedWindow struct {
+	lifecycle
+	clock          limiterClock
 	windowDuration time.Duration
 	maximumRequest int
 	userStates     map[string]*UserState
-	now            func() time.Time
 	mu             sync.Mutex
-	cancel         context.CancelFunc
-	wg             sync.WaitGroup
 }
 
+// RateLimiter is the original name for FixedWindow.
+// Deprecated: use FixedWindow.
+type RateLimiter = FixedWindow
+
+// UserState holds private fixed-window accounting.
+// Deprecated: state is an implementation detail and cannot be configured.
 type UserState struct {
-	windowId         int64
+	windowStart      time.Time
 	remainingRequest int
 }
 
-func New(windowDuration time.Duration, maximumRequest int) (*RateLimiter, error) {
+// New constructs a FixedWindow and starts automatic cleanup.
+// Retained for compatibility; use NewFixedWindow or NewLimiter for new code.
+func New(windowDuration time.Duration, maximumRequest int) (*FixedWindow, error) {
+	return NewFixedWindow(windowDuration, maximumRequest)
+}
+
+// NewFixedWindow constructs a limiter with cleanup once per window.
+func NewFixedWindow(windowDuration time.Duration, maximumRequest int) (*FixedWindow, error) {
 	r, err := newWithClock(windowDuration, maximumRequest, time.Now)
 	if err != nil {
 		return nil, err
@@ -31,90 +43,43 @@ func New(windowDuration time.Duration, maximumRequest int) (*RateLimiter, error)
 	return r, nil
 }
 
-func (r *RateLimiter) Allow(userId string) bool {
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	currTime := r.now().UnixNano()
-	value := int64(r.windowDuration)
-	windowId := currTime / value
-
-	userState, ok := r.userStates[userId]
-	if !ok {
-		r.userStates[userId] = &UserState{
-			windowId:         windowId,
-			remainingRequest: r.maximumRequest - 1,
-		}
-		return true
+func newWithClock(windowDuration time.Duration, maximumRequest int, now func() time.Time) (*FixedWindow, error) {
+	if err := validateWindow(windowDuration, maximumRequest, now); err != nil {
+		return nil, err
 	}
-
-	if userState.windowId == windowId {
-		if userState.remainingRequest <= 0 {
-			return false
-		} else {
-			userState.remainingRequest--
-			return true
-		}
-	} else {
-		userState.windowId = windowId
-		userState.remainingRequest = r.maximumRequest - 1
-		return true
-	}
+	return &FixedWindow{clock: limiterClock{now: now}, windowDuration: windowDuration,
+		maximumRequest: maximumRequest, userStates: make(map[string]*UserState)}, nil
 }
 
-func (r *RateLimiter) cleanup() {
+// Allow consumes one request for key if its window has capacity.
+// Every string, including the empty string, is a valid independent key.
+func (r *FixedWindow) Allow(key string) bool {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	currTime := r.now().UnixNano()
-	value := int64(r.windowDuration)
-	windowId := currTime / value
+	start := r.clock.read().Truncate(r.windowDuration)
+	state := r.userStates[key]
+	if state == nil {
+		state = &UserState{windowStart: start, remainingRequest: r.maximumRequest}
+		r.userStates[key] = state
+	} else if start.After(state.windowStart) {
+		state.windowStart, state.remainingRequest = start, r.maximumRequest
+	}
+	if state.remainingRequest == 0 {
+		return false
+	}
+	state.remainingRequest--
+	return true
+}
 
-	for key, userMap := range r.userStates {
-		if userMap.windowId < windowId {
+func (r *FixedWindow) cleanup() {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	start := r.clock.read().Truncate(r.windowDuration)
+	for key, state := range r.userStates {
+		if state.windowStart.Before(start) {
 			delete(r.userStates, key)
 		}
 	}
 }
 
-func (r *RateLimiter) startCleanup() {
-	ctx, cancel := context.WithCancel(context.Background())
-	r.cancel = cancel
-
-	r.wg.Add(1)
-
-	go func() {
-		defer r.wg.Done()
-		worker(ctx, r.windowDuration, r.cleanup)
-	}()
-}
-
-func (r *RateLimiter) Close() {
-	if r.cancel == nil {
-		return
-	}
-	r.cancel()
-	r.wg.Wait()
-}
-
-func newWithClock(
-	windowDuration time.Duration,
-	maximumRequest int,
-	now func() time.Time,
-) (*RateLimiter, error) {
-
-	if windowDuration <= 0 {
-		return nil, fmt.Errorf("window duration should be greater than zero")
-	}
-	if maximumRequest <= 0 {
-		return nil, fmt.Errorf("maximum request should be greater than zero")
-	}
-	if now == nil {
-		return nil, fmt.Errorf("now cannot be nil")
-	}
-
-	r := RateLimiter{}
-	r.now = now
-	r.windowDuration = windowDuration
-	r.maximumRequest = maximumRequest
-	r.userStates = make(map[string]*UserState)
-	return &r, nil
-}
+func (r *FixedWindow) startCleanup() { r.lifecycle.start(r.windowDuration, r.cleanup) }
